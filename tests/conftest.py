@@ -208,14 +208,6 @@ class FakeWattpilot:
         self.next_trip_energy_calls: list[float] = []
         self.install_calls: list[str | None] = []
         self.disconnect_count = 0
-        self.disable_cloud_api_count = 0
-        # 32 chars: same shape as a real go-e cloud API key. Settable so
-        # redaction tests can exercise short/empty keys too.
-        # Prefix, body and suffix deliberately distinguishable. A uniform
-        # key ("k" * 32) let the redaction test pass while 31 of its 32
-        # characters were logged: the expected fragment "kkkk" matched the
-        # leak just as well as it matched a correct redaction.
-        self.cloud_api_key = "ABCD" + "s" * 24 + "WXYZ"
         self._callbacks: list[Callable[[str, Any], None]] = []
 
     @property
@@ -310,19 +302,6 @@ class FakeWattpilot:
     async def set_next_trip_energy(self, energy_wh: float) -> None:
         self._raise_write_error()
         self.next_trip_energy_calls.append(energy_wh)
-
-    async def enable_cloud_api(self) -> Any:
-        self._raise_write_error()
-        return type(
-            "CloudInfo",
-            (),
-            {"enabled": True, "api_key": self.cloud_api_key, "url": "https://example"},
-        )()
-
-    async def disable_cloud_api(self) -> None:
-        self._raise_write_error()
-        self.disable_cloud_api_count += 1
-        self._properties["cae"] = False
 
     async def install_firmware_update(self, version: str | None = None) -> None:
         self._raise_write_error()

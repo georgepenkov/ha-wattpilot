@@ -11,18 +11,6 @@ set_next_trip:
       selector:
         time:
 
-set_goe_cloud:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: wattpilot
-    cloud_api:
-      required: true
-      selector:
-        boolean:
-
 disconnect_charger:
   fields:
     device_id:

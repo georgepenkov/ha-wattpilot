@@ -29,7 +29,7 @@ from .exceptions import (
     WattpilotError,
     device_text,
 )
-from .models import AuthHashType, CloudInfo, DeviceInfo, is_text, missing_field
+from .models import AuthHashType, DeviceInfo, is_text, missing_field
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,7 +41,6 @@ _REBOOT_RETRY_PAUSE = 2.0
 # Recorded on firmware 42.5: rst=1 is never answered -- the charger goes
 # silent and drops the socket to reboot. Waiting timed out on every restart.
 _NEVER_ACKNOWLEDGED = frozenset({"rst"})
-CLOUD_API_BASE_URL = "https://app.wattpilot.io/app"
 
 type PropertyCallback = Callable[[str, Any], None]
 
@@ -181,7 +180,6 @@ class Wattpilot:
         password: str,
         serial: str | None = None,
         *,
-        cloud: bool = False,
         connect_timeout: float = 30.0,
         init_timeout: float = 30.0,
         auto_reconnect: bool = True,
@@ -191,19 +189,14 @@ class Wattpilot:
         """Configure a client; nothing is opened until connect() is awaited."""
         self._host = host
         self._password = password
-        self._cloud = cloud
         self._device = DeviceInfo(serial=serial or "")
         self._hashed_password: bytes = b""
         self._hashed_from: tuple[str, str, AuthHashType] | None = None
         self._auth_hash_type = AuthHashType.PBKDF2
 
-        if cloud:
-            url = f"wss://app.wattpilot.io/app/{serial or ''}?version=1.2.9"
-        else:
-            url = f"ws://{host}/ws"
-
+        # The charger on the LAN, and nothing else: this fork has no cloud path.
         self._connection = Connection(
-            url,
+            f"ws://{host}/ws",
             self._handle_message,
             self._fail_pending_commands,
             connect_timeout=connect_timeout,
@@ -222,7 +215,6 @@ class Wattpilot:
 
         # Named property caches
         self._firmware: str | None = None
-        self._cak: str | None = None
 
         # Lazy-loaded API definition for type coercion
         self._api_def_cache: ApiDefinition | None = None
@@ -392,44 +384,6 @@ class Wattpilot:
         # charger, not a flag steering this function.
         await self.set_property("esk", True)  # noqa: FBT003
         await self.set_property("fte", energy_wh)
-
-    async def enable_cloud_api(
-        self,
-        *,
-        timeout: float = 10.0,  # noqa: ASYNC109 -- part of this client's API
-    ) -> CloudInfo:
-        """Enable the go-e Cloud API and wait up to *timeout* seconds for the key."""
-        key_arrived = asyncio.Event()
-
-        def note_key(name: str, value: Any) -> None:  # noqa: ANN401 -- wire value
-            if name == "cak" and value:
-                key_arrived.set()
-
-        unsubscribe = self.on_property_change(note_key)
-        try:
-            await self.set_property("cae", True)  # noqa: FBT003 -- a written value
-            if not self._cak:
-                async with asyncio.timeout(timeout):
-                    await key_arrived.wait()
-        except TimeoutError as err:
-            msg = "Timeout waiting for cloud API key"
-            raise WattpilotConnectionError(msg) from err
-        finally:
-            unsubscribe()
-
-        api_key = self._cak
-        if not api_key:
-            msg = "Cloud API key arrived empty"
-            raise WattpilotConnectionError(msg)
-        return CloudInfo(
-            enabled=True,
-            api_key=api_key,
-            url=f"{CLOUD_API_BASE_URL}/{self.serial}",
-        )
-
-    async def disable_cloud_api(self) -> None:
-        """Disable the go-e Cloud API."""
-        await self.set_property("cae", False)  # noqa: FBT003 -- a written value
 
     async def install_firmware_update(
         self,
@@ -736,8 +690,6 @@ class Wattpilot:
         self._all_props[name] = value
 
         match name:
-            case "cak":
-                self._cak = value
             case "fwv" if is_text(value):
                 self._firmware = value
 

@@ -26,7 +26,6 @@ from websockets.exceptions import WebSocketException
 
 from .api import (
     AuthenticationError,
-    CloudInfo,
     DeviceIdentityError,
     Wattpilot,
     WattpilotError,
@@ -405,28 +404,6 @@ class WattpilotHub:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="next_trip_energy_failed",
-                translation_placeholders={"error": describe_error(err)},
-            ) from None
-
-    async def async_enable_cloud_api(self) -> CloudInfo:
-        """Enable the charger's cloud API and return its connection info."""
-        try:
-            return await self.charger.enable_cloud_api()
-        except _WRITE_ERRORS as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="cloud_enable_failed",
-                translation_placeholders={"error": describe_error(err)},
-            ) from None
-
-    async def async_disable_cloud_api(self) -> None:
-        """Disable the charger's cloud API."""
-        try:
-            await self.charger.disable_cloud_api()
-        except _WRITE_ERRORS as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="cloud_disable_failed",
                 translation_placeholders={"error": describe_error(err)},
             ) from None
 

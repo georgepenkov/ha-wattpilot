@@ -7,16 +7,13 @@ charger's own quirks force on us.
 
 from __future__ import annotations
 
-import asyncio
 import json
-import time
 from datetime import time as time_of_day
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from custom_components.wattpilot.api.client import Wattpilot
-from custom_components.wattpilot.api.exceptions import WattpilotConnectionError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -92,45 +89,3 @@ async def test_the_departure_is_written_unshifted_in_every_zone_mode(
 
     await client.set_next_trip(time_of_day(7, 30))
     assert sent_values(client) == [("ftt", 7 * 3600 + 30 * 60)]
-
-
-async def test_disable_cloud_api_writes_the_flag(client: Wattpilot) -> None:
-    await client.disable_cloud_api()
-    assert sent_values(client) == [("cae", False)]
-
-
-async def test_enable_cloud_api_returns_the_key_the_charger_reports(
-    client: Wattpilot,
-) -> None:
-    async def answer_with_key() -> None:
-        await asyncio.sleep(0)
-        client._update_property("cak", "SECRET")
-        client._update_property("cae", True)  # noqa: FBT003 -- a device value
-
-    task = asyncio.ensure_future(answer_with_key())
-    info = await client.enable_cloud_api(timeout=5)
-    await task
-
-    assert info.api_key == "SECRET"
-    assert client.serial in info.url
-
-
-async def test_enable_cloud_api_gives_up_within_the_timeout_it_was_given(
-    client: Wattpilot,
-) -> None:
-    """The wait counted whole one-second sleeps, so a 10 ms timeout still
-    slept a full second before giving up."""
-    # A first write in the process loads the API definition from disk; that
-    # one-off cost is not the wait being measured here.
-    await client.set_property("cae", False)  # noqa: FBT003 -- a written value
-    started = time.monotonic()
-    with pytest.raises(WattpilotConnectionError, match="Timeout"):
-        await client.enable_cloud_api(timeout=0.01)
-    assert time.monotonic() - started < 0.5
-
-
-async def test_enable_cloud_api_leaves_no_callback_behind(client: Wattpilot) -> None:
-    """Whether the key arrives or the wait times out, the listener goes."""
-    with pytest.raises(WattpilotConnectionError):
-        await client.enable_cloud_api(timeout=0.01)
-    assert client._property_callbacks == []

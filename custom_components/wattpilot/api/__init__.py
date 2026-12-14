@@ -19,11 +19,9 @@ from .exceptions import (
     WattpilotError,
     describe_error,
 )
-from .models import CloudInfo
 
 __all__ = [
     "AuthenticationError",
-    "CloudInfo",
     "DeviceIdentityError",
     "Wattpilot",
     "WattpilotError",

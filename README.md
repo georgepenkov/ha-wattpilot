@@ -199,11 +199,10 @@ Everything is configured through the UI; there is nothing to put in
 | Action | Fields | What it does |
 | --- | --- | --- |
 | `wattpilot.set_next_trip` | `device_id`, `trigger_time` | Sets the departure time for Next Trip charging mode |
-| `wattpilot.set_goe_cloud` | `device_id`, `cloud_api` | Turns the charger's go-e cloud HTTP API on or off |
 | `wattpilot.disconnect_charger` | `device_id` | Closes the connection; entities stay unavailable until `wattpilot.reconnect_charger`, a reload of the entry or a restart of Home Assistant |
 | `wattpilot.reconnect_charger` | `device_id` | Re-establishes the connection |
 
-All four keep the names and fields of the fork's services, so existing
+All three keep the names and fields of the fork's services, so existing
 automations keep working.
 
 ### Example
@@ -306,8 +305,7 @@ Look over a log before posting it.
 Settings → Devices & Services → **Fronius Wattpilot** → ⋮ → **Delete**. That
 removes the entry, its device and all its entities. If you installed via HACS,
 remove it there too and restart. The integration stores nothing on the
-charger, but settings changed through it stay; if you turned on the go-e cloud
-API with `wattpilot.set_goe_cloud`, turn it off first.
+charger, but settings changed through it stay.
 
 ## Development
 

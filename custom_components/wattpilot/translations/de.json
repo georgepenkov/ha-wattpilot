@@ -55,12 +55,6 @@
     "cannot_connect": {
       "message": "Keine Verbindung zum Ladegerät: {error}"
     },
-    "cloud_disable_failed": {
-      "message": "Die Cloud-API konnte nicht deaktiviert werden: {error}"
-    },
-    "cloud_enable_failed": {
-      "message": "Die Cloud-API konnte nicht aktiviert werden: {error}"
-    },
     "cloud_not_supported": {
       "message": "Cloud-Verbindungen werden noch nicht unterstützt. Den Eintrag mit der lokalen Adresse des Ladegeräts neu konfigurieren."
     },
@@ -250,14 +244,6 @@
       "fields": {
         "device_id": {"name": "Ladegerät", "description": "Das Wattpilot-Gerät."},
         "trigger_time": {"name": "Abfahrtszeit", "description": "Uhrzeit der nächsten Abfahrt."}
-      }
-    },
-    "set_goe_cloud": {
-      "name": "go-e Cloud-API festlegen",
-      "description": "Aktiviert oder deaktiviert die go-e Cloud-HTTP-API des Ladegeräts.",
-      "fields": {
-        "device_id": {"name": "Ladegerät", "description": "Das Wattpilot-Gerät."},
-        "cloud_api": {"name": "Cloud-API", "description": "Schaltet die go-e Cloud-API ein oder aus."}
       }
     },
     "disconnect_charger": {

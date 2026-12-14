@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from datetime import time as dt_time
 from typing import TYPE_CHECKING
 
@@ -54,56 +53,6 @@ async def test_set_next_trip(hass: HomeAssistant, fake_charger: FakeWattpilot) -
         blocking=True,
     )
     assert fake_charger.next_trip_calls == [dt_time(6, 30)]
-
-
-async def test_set_goe_cloud_roundtrip(
-    hass: HomeAssistant, fake_charger: FakeWattpilot
-) -> None:
-    _entry, device_id = await setup_with_device(hass, fake_charger)
-    # Seed the opposite of the expected end state -- the device fixture
-    # already has "cae": False, which would let this test pass even if the
-    # disable branch were deleted entirely. Assigning through
-    # all_properties would be a silent no-op (copy-returning property), so
-    # this goes through _properties directly.
-    fake_charger._properties["cae"] = True
-    await hass.services.async_call(
-        DOMAIN,
-        "set_goe_cloud",
-        {"device_id": device_id, "cloud_api": False},
-        blocking=True,
-    )
-    assert fake_charger.all_properties["cae"] is False
-    assert fake_charger.disable_cloud_api_count == 1
-
-
-async def test_set_goe_cloud_enable_logs_no_part_of_the_key(
-    hass: HomeAssistant,
-    fake_charger: FakeWattpilot,
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    """This used to log the key's first and last four characters
-    plus the vendor URL, which embeds the full serial -- and the old test
-    pinned those eight characters as intended behaviour. Neither earns its
-    place: "enabled" is what an operator needs, and the key and URL are
-    available from the charger itself.
-    """
-    _entry, device_id = await setup_with_device(hass, fake_charger)
-    full_key = fake_charger.cloud_api_key
-    with caplog.at_level(logging.INFO):
-        await hass.services.async_call(
-            DOMAIN,
-            "set_goe_cloud",
-            {"device_id": device_id, "cloud_api": True},
-            blocking=True,
-        )
-    logged = [r.getMessage() for r in caplog.records if "cloud API" in r.getMessage()]
-    assert logged == ["go-e cloud API enabled"], logged
-    # Check partial identifiers on this message; the runtime log guard
-    # checks identifying values across the integration's log output.
-    assert full_key not in caplog.text
-    assert full_key[:4] not in logged[0], "no prefix of the key"
-    assert full_key[-4:] not in logged[0], "no suffix of the key"
-    assert "123456" not in logged[0], "no serial, which the vendor URL carries"
 
 
 async def test_disconnect_and_reconnect(

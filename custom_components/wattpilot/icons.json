@@ -27,7 +27,6 @@
   },
   "services": {
     "set_next_trip": {"service": "mdi:clock-start"},
-    "set_goe_cloud": {"service": "mdi:cloud-key"},
     "disconnect_charger": {"service": "mdi:lan-disconnect"},
     "reconnect_charger": {"service": "mdi:lan-connect"}
   }

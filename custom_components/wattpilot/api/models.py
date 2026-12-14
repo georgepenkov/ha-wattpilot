@@ -25,15 +25,6 @@ class DeviceInfo:
     secured: int = 0
 
 
-@dataclass(frozen=True, slots=True)
-class CloudInfo:
-    """Cloud API information returned by :meth:`Wattpilot.enable_cloud_api`."""
-
-    enabled: bool = False
-    api_key: str = ""
-    url: str = ""
-
-
 # What a handshake cannot go on without, per message type.
 _REQUIRED_TEXT = {"hello": ("serial",), "authRequired": ("token1", "token2")}
 # Absent it means the default; sent, it has to be a name.

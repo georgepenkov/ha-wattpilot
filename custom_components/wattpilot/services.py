@@ -20,7 +20,6 @@ _LOGGER = logging.getLogger(__name__)
 
 _DEVICE_SCHEMA = probatio.Schema({probatio.Required("device_id"): cv.string})
 _NEXT_TRIP_SCHEMA = _DEVICE_SCHEMA.extend({probatio.Required("trigger_time"): cv.time})
-_CLOUD_SCHEMA = _DEVICE_SCHEMA.extend({probatio.Required("cloud_api"): cv.boolean})
 
 
 def _hub_for_device(hass: HomeAssistant, device_id: str) -> WattpilotHub:
@@ -56,19 +55,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
         hub = _hub_for_device(hass, call.data["device_id"])
         await hub.async_set_next_trip(call.data["trigger_time"])
 
-    async def set_goe_cloud(call: ServiceCall) -> None:
-        """Enable or disable the charger's go-e cloud API."""
-        hub = _hub_for_device(hass, call.data["device_id"])
-        if call.data["cloud_api"]:
-            await hub.async_enable_cloud_api()
-            # Neither the key nor the URL belongs here: even a prefix and
-            # suffix narrow the key, and the vendor URL embeds the full
-            # serial. Both are readable from the charger for anyone who
-            # needs them.
-            _LOGGER.info("go-e cloud API enabled")
-        else:
-            await hub.async_disable_cloud_api()
-
     async def disconnect_charger(call: ServiceCall) -> None:
         """Disconnect the charger's WebSocket connection."""
         hub = _hub_for_device(hass, call.data["device_id"])
@@ -81,9 +67,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(
         DOMAIN, "set_next_trip", set_next_trip, schema=_NEXT_TRIP_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, "set_goe_cloud", set_goe_cloud, schema=_CLOUD_SCHEMA
     )
     hass.services.async_register(
         DOMAIN, "disconnect_charger", disconnect_charger, schema=_DEVICE_SCHEMA

@@ -55,12 +55,6 @@
     "cannot_connect": {
       "message": "Cannot connect to the charger: {error}"
     },
-    "cloud_disable_failed": {
-      "message": "Failed to disable the cloud API: {error}"
-    },
-    "cloud_enable_failed": {
-      "message": "Failed to enable the cloud API: {error}"
-    },
     "cloud_not_supported": {
       "message": "Cloud connections are not supported yet. Reconfigure the entry with the charger's local address."
     },
@@ -250,14 +244,6 @@
       "fields": {
         "device_id": {"name": "Charger", "description": "The Wattpilot device."},
         "trigger_time": {"name": "Departure time", "description": "Time of the next departure."}
-      }
-    },
-    "set_goe_cloud": {
-      "name": "Set go-e cloud API",
-      "description": "Enables or disables the go-e cloud HTTP API of the charger.",
-      "fields": {
-        "device_id": {"name": "Charger", "description": "The Wattpilot device."},
-        "cloud_api": {"name": "Cloud API", "description": "Turn the go-e cloud API on or off."}
       }
     },
     "disconnect_charger": {

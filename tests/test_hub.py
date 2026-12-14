@@ -243,11 +243,9 @@ async def test_set_property_maps_websocket_error(
             lambda hub: hub.async_set_next_trip_energy(25000),
             "next_trip_energy_failed",
         ),
-        (lambda hub: hub.async_enable_cloud_api(), "cloud_enable_failed"),
-        (lambda hub: hub.async_disable_cloud_api(), "cloud_disable_failed"),
         (lambda hub: hub.async_install_firmware("42.6"), "firmware_update_failed"),
     ],
-    ids=["next_trip", "next_trip_energy", "cloud_on", "cloud_off", "firmware"],
+    ids=["next_trip", "next_trip_energy", "firmware"],
 )
 async def test_write_errors_surface_with_their_cause(
     hass: HomeAssistant,
