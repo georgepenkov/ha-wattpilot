@@ -24,7 +24,7 @@ tools = [
     # and dropping that package left the suite unable to import websockets
     # in a fresh environment -- green locally, 28 collection errors in CI.
     # tests/test_guards.py keeps this list and the manifest in step.
-    "websockets>=14.0",
+    "websockets>=15.0",
     "pytest>=9.0.0",
     # Exact as well: a new ruff brings new rules, and a floor let 0.17 fail
     # lint in a fresh environment with no change to the code.

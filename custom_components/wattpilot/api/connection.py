@@ -203,9 +203,13 @@ class Connection:
                     self.init_timeout,
                 )
 
+    async def _dial(self) -> websockets.asyncio.client.ClientConnection:
+        """Connect straight to the charger: it is on the LAN, never behind a proxy."""
+        return await websockets.asyncio.client.connect(self._url, proxy=None)
+
     async def _open_socket(self) -> None:
         self.begin()
-        self.socket = await websockets.asyncio.client.connect(self._url)
+        self.socket = await self._dial()
         self.message_loop_task = asyncio.create_task(self._message_loop())
 
         async with self._cleanup_on_failure():
@@ -428,7 +432,7 @@ class Connection:
                 self._reconnect_delay = min(delay * 2, self._reconnect_delay_max)
                 try:
                     self.begin()
-                    self.socket = await websockets.asyncio.client.connect(self._url)
+                    self.socket = await self._dial()
                     self._readiness_guard = asyncio.create_task(self._guard_readiness())
                 except (OSError, websockets.exceptions.WebSocketException) as exc:
                     # Once per cycle while the charger is away: DEBUG, not WARNING.

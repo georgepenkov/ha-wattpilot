@@ -96,7 +96,7 @@ async def test_connect_gives_up_when_authentication_never_answers(
             await asyncio.sleep(3600)
             raise StopAsyncIteration
 
-    async def fake_connect(_url: str) -> SilentSocket:
+    async def fake_connect(_url: str, **_options: Any) -> SilentSocket:
         return SilentSocket()
 
     monkeypatch.setattr(
@@ -208,7 +208,7 @@ async def test_a_cancelled_connect_leaves_nothing_running(
     survived the cancelled attempt."""
     socket = FakeSocket([])
 
-    async def fake_connect(_url: str) -> FakeSocket:
+    async def fake_connect(_url: str, **_options: Any) -> FakeSocket:
         return socket
 
     monkeypatch.setattr(
@@ -280,7 +280,7 @@ async def test_an_explicit_reconnect_waits_for_the_new_snapshot(
         ]
     )
 
-    async def fake_connect(_url: str) -> FakeSocket:
+    async def fake_connect(_url: str, **_options: Any) -> FakeSocket:
         return socket
 
     monkeypatch.setattr(
@@ -303,7 +303,7 @@ async def test_an_explicit_reconnect_to_a_different_charger_is_refused(
     client._device.serial = "111111"
     socket = FakeSocket([json.dumps({"type": "hello", "serial": "222222"})])
 
-    async def fake_connect(_url: str) -> FakeSocket:
+    async def fake_connect(_url: str, **_options: Any) -> FakeSocket:
         return socket
 
     monkeypatch.setattr(
@@ -329,7 +329,7 @@ class SocketFactory:
     def __init__(self) -> None:
         self.sockets: list[FakeSocket] = []
 
-    async def __call__(self, _url: str) -> FakeSocket:
+    async def __call__(self, _url: str, **_options: Any) -> FakeSocket:
         # A real connect suspends on the network; a fake that never yields
         # lets two callers run one after the other and hides the overlap.
         await asyncio.sleep(0)
@@ -408,7 +408,7 @@ async def test_a_close_during_a_pending_open_stays_closed(
     factory = SocketFactory()
     release = asyncio.Event()
 
-    async def blocked_connect(url: str) -> FakeSocket:
+    async def blocked_connect(url: str, **_options: Any) -> FakeSocket:
         await release.wait()
         return await factory(url)
 
@@ -449,7 +449,7 @@ async def test_an_open_queued_before_a_close_does_not_outlive_it(
     release = asyncio.Event()
     entered = asyncio.Event()
 
-    async def blocked_connect(url: str) -> FakeSocket:
+    async def blocked_connect(url: str, **_options: Any) -> FakeSocket:
         entered.set()
         await release.wait()
         return await factory(url)
@@ -517,7 +517,7 @@ async def test_an_open_during_the_cancel_step_of_a_close_stays_open(
     entered = asyncio.Event()
     calls: list[str] = []
 
-    async def connect(url: str) -> FakeSocket:
+    async def connect(url: str, **_options: Any) -> FakeSocket:
         calls.append(url)
         if len(calls) == 1:
             entered.set()
@@ -558,7 +558,7 @@ async def test_an_open_waits_out_every_close_in_progress(
     connection = client._connection
     connects: list[str] = []
 
-    async def connect(url: str) -> FakeSocket:
+    async def connect(url: str, **_options: Any) -> FakeSocket:
         connects.append(url)
         connection.mark_authenticated()
         connection.mark_initialized()
@@ -730,7 +730,7 @@ async def test_a_cancelled_definition_load_hands_the_connection_back(
         ]
     )
 
-    async def fake_connect(_url: str) -> FakeSocket:
+    async def fake_connect(_url: str, **_options: Any) -> FakeSocket:
         return socket
 
     entered = asyncio.Event()
@@ -838,7 +838,7 @@ class RefusingConnector:
     def __init__(self) -> None:
         self.attempts = 0
 
-    async def __call__(self, _url: str) -> FakeSocket:
+    async def __call__(self, _url: str, **_options: Any) -> FakeSocket:
         self.attempts += 1
         await asyncio.sleep(0)
         raise OSError(errno.ECONNREFUSED, "Connect call failed")
@@ -943,7 +943,7 @@ async def test_a_close_before_the_attempt_runs_is_not_undone(
     undone, and a later hand-back reconnected after an unload."""
     release = asyncio.Event()
 
-    async def blocked_connect(_url: str) -> FakeSocket:
+    async def blocked_connect(_url: str, **_options: Any) -> FakeSocket:
         await release.wait()
         return FakeSocket([])
 
@@ -1003,7 +1003,7 @@ async def test_no_second_reader_while_an_open_is_pending(
     second one on a second socket, and the first outlived close()."""
     release = asyncio.Event()
 
-    async def blocked_connect(_url: str) -> FakeSocket:
+    async def blocked_connect(_url: str, **_options: Any) -> FakeSocket:
         await release.wait()
         return FakeSocket([])
 
@@ -1030,7 +1030,7 @@ async def test_a_cancelled_reconnect_action_keeps_recovering(
 
     connecting = asyncio.Event()
 
-    async def hanging_connect(_url: str) -> FakeSocket:
+    async def hanging_connect(_url: str, **_options: Any) -> FakeSocket:
         connecting.set()
         await asyncio.sleep(3600)
         raise AssertionError
@@ -1110,7 +1110,7 @@ class MatrixConnector:
         self.sockets.append(socket)
         return socket
 
-    async def __call__(self, _url: str) -> FakeSocket:
+    async def __call__(self, _url: str, **_options: Any) -> FakeSocket:
         self.entered.set()
         await asyncio.sleep(0)
         if self.mode == "hang":
@@ -1268,7 +1268,7 @@ async def test_a_refusal_during_the_full_status_is_reported_as_itself(
         AuthenticationError,
     )
 
-    async def signs_in_then_refuses(_url: str) -> FakeSocket:
+    async def signs_in_then_refuses(_url: str, **_options: Any) -> FakeSocket:
         loop = asyncio.get_running_loop()
         loop.call_soon(client._connection.mark_authenticated)
         refusal = AuthenticationError("wrong password")
@@ -1349,7 +1349,7 @@ async def test_an_unload_while_the_firmware_update_waits_for_the_reboot_wins(
     only."""
     sockets: list[FakeSocket] = []
 
-    async def signs_in(_url: str) -> FakeSocket:
+    async def signs_in(_url: str, **_options: Any) -> FakeSocket:
         loop = asyncio.get_running_loop()
         loop.call_soon(client._connection.mark_authenticated)
         loop.call_soon(client._connection.mark_initialized)
@@ -1445,7 +1445,7 @@ def _api_records(caplog: pytest.LogCaptureFixture, level: int) -> list[str]:
 
 
 def _serve(monkeypatch: pytest.MonkeyPatch, socket: FakeSocket) -> None:
-    async def fake_connect(_url: str) -> FakeSocket:
+    async def fake_connect(_url: str, **_options: Any) -> FakeSocket:
         return socket
 
     monkeypatch.setattr(
@@ -1643,7 +1643,7 @@ async def test_a_charger_that_never_gets_ready_is_retried_ever_more_slowly(
     testing."""
     attempts: list[FakeSocket] = []
 
-    async def connect(_url: str) -> FakeSocket:
+    async def connect(_url: str, **_options: Any) -> FakeSocket:
         await asyncio.sleep(0)
         socket = FakeSocket([])
         attempts.append(socket)
@@ -1687,7 +1687,7 @@ async def test_the_backoff_starts_over_once_the_charger_was_back(
     ]
     sockets: list[FakeSocket] = []
 
-    async def connect(_url: str) -> FakeSocket:
+    async def connect(_url: str, **_options: Any) -> FakeSocket:
         await asyncio.sleep(0)
         sockets.append(FakeSocket(ready if len(sockets) == 4 else []))
         return sockets[-1]
