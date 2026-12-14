@@ -407,6 +407,8 @@ SENSOR_DESCRIPTIONS: tuple[WattpilotSensorEntityDescription, ...] = (
         key="wifi_connection",
         charger_key="ccw",
         translation_key="wifi_connection",
+        # Network name, addresses and access point: not recorded unasked.
+        entity_registry_enabled_default=False,
         entity_category=EntityCategory.DIAGNOSTIC,
         namespace_value="ssid",
         namespace_attributes=("ip", "netmask", "gw", "channel", "bssid"),

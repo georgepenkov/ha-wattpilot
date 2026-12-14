@@ -97,6 +97,8 @@ _CAR_PROFILES = next(
 KNOWN_PROFILE = "<known profile>"
 # Flex chip names (c0n..c9n), the flat counterpart of cards[].name.
 CHIP_NAME_KEY = re.compile(r"c(\d)n")
+# And their card numbers (c0i..c9i): whether one is set, as for cards[].cardId.
+CHIP_ID_KEY = re.compile(r"c\di")
 # Both separators, colon and hyphen, each consistent across the address.
 # The sentinel below is intentionally non-hex so it is never re-matched here.
 MAC_RE = re.compile(
@@ -277,6 +279,8 @@ def _replacement_for(key: str, value: Any) -> Any:  # noqa: ANN401 -- untyped JS
     chip = CHIP_NAME_KEY.fullmatch(key)
     if chip:
         return _stand_in(value, f"Card {chip[1]}")
+    if CHIP_ID_KEY.fullmatch(key):
+        return bool(value)
     return _stand_in(value, REPLACE.get(key, _KEEP))
 
 

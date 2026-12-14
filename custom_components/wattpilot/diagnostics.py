@@ -46,5 +46,5 @@ async def async_get_config_entry_diagnostics(
             "firmware": hub.firmware,
             "connected": hub.available,
         },
-        "properties": sanitize_snapshot(hub.properties),
+        "properties": sanitize_snapshot(hub.properties, serial=hub.serial),
     }

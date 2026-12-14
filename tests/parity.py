@@ -68,6 +68,8 @@ _ENABLED_BY_DEFAULT_EXCEPTIONS: dict[str, bool] = {
     "mpwst": True,
     "mptwt": True,
     "pdt": True,
+    # The other way round: it records the network name and addresses.
+    "ccw": False,
 }
 
 # Same entity, same reason: the fork declares NumberDeviceClass.MONETARY,
