@@ -209,6 +209,8 @@ class FakeWattpilot:
         self.install_calls: list[str | None] = []
         self.disconnect_count = 0
         self._callbacks: list[Callable[[str, Any], None]] = []
+        self._lost_callbacks: list[Callable[[], None]] = []
+        self.resume_count = 0
 
     @property
     def all_properties(self) -> dict[str, Any]:
@@ -274,6 +276,19 @@ class FakeWattpilot:
     ) -> Callable[[], None]:
         self._callbacks.append(callback)
         return lambda: self._callbacks.remove(callback)
+
+    def on_connection_lost(self, callback: Callable[[], None]) -> Callable[[], None]:
+        self._lost_callbacks.append(callback)
+        return lambda: self._lost_callbacks.remove(callback)
+
+    def lose_connection(self) -> None:
+        """Drop the connection the way the real client reports it."""
+        self.connected = False
+        for callback in list(self._lost_callbacks):
+            callback()
+
+    def resume_reconnecting(self) -> None:
+        self.resume_count += 1
 
     @property
     def firmware(self) -> str | None:

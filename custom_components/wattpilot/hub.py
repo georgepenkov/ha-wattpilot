@@ -134,9 +134,14 @@ class WattpilotHub:
         """
         if self._unsubscribe_properties is not None:
             return
-        self._unsubscribe_properties = self.charger.on_property_change(
-            self._handle_property_change
-        )
+        stop_properties = self.charger.on_property_change(self._handle_property_change)
+        stop_lost = self.charger.on_connection_lost(self._handle_connection_lost)
+
+        def unsubscribe() -> None:
+            stop_properties()
+            stop_lost()
+
+        self._unsubscribe_properties = unsubscribe
         # cancel_on_shutdown: a self-check, not device state -- it must not
         # outlive Home Assistant if async_shutdown is ever skipped on the way.
         self._cancel_timer = async_track_time_interval(
@@ -172,7 +177,14 @@ class WattpilotHub:
                 translation_domain=DOMAIN, translation_key="entry_unloaded"
             )
         self.start_dispatch()
-        await self.async_connect()
+        try:
+            await self.async_connect()
+        except BaseException:
+            # After disconnect_charger no reader is left to retry, and a charger
+            # out of reach at this moment stayed unavailable for good. Does
+            # nothing after a refusal or a shutdown.
+            self.charger.resume_reconnecting()
+            raise
 
     async def async_shutdown(self) -> None:
         """
@@ -294,6 +306,12 @@ class WattpilotHub:
             )
         # Not buffered: the first push after the full status (the next delta,
         # about a second later) announces a recovery.
+        self._update_availability(available=self.available)
+
+    @callback
+    def _handle_connection_lost(self) -> None:
+        # At once, not at the next check: until then every entity went on
+        # showing its last reading as if it were current.
         self._update_availability(available=self.available)
 
     @callback

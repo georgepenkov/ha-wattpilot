@@ -47,12 +47,14 @@ class Connection:
         init_timeout: float = 30.0,
         auto_reconnect: bool = True,
         reconnect_delay_min: float = 5.0,
-        reconnect_delay_max: float = 300.0,
+        reconnect_delay_max: float = 30.0,
+        on_lost: Callable[[], None] | None = None,
     ) -> None:
         """Configure a connection; nothing is opened until open() is awaited."""
         self._url = url
         self._handle_frame = handle_frame
         self._on_reset = on_reset
+        self._on_lost = on_lost
         self.connect_timeout = connect_timeout
         self.init_timeout = init_timeout
         self._auto_reconnect = auto_reconnect
@@ -109,6 +111,7 @@ class Connection:
         waiter for the opposite edge depends on them agreeing (fail() then
         sets the authenticated one again, as a wake-up only).
         """
+        lost = self._authenticated and not value
         self._authenticated = value
         if value:
             self._disconnected_event.clear()
@@ -116,6 +119,8 @@ class Connection:
         else:
             self._authenticated_event.clear()
             self._disconnected_event.set()
+        if lost and self._on_lost is not None:
+            self._on_lost()
 
     async def wait_disconnected(self) -> None:
         """Wait until the charger is no longer authenticated."""

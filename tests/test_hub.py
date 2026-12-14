@@ -649,6 +649,34 @@ async def test_a_reconnect_between_two_checks_does_not_flap_the_entities(
     ]
 
 
+async def test_a_lost_connection_is_shown_without_waiting_for_the_check(
+    hass: HomeAssistant, fake_charger: FakeWattpilot
+) -> None:
+    """No time passes here: the client reports the loss, the hub passes it on,
+    and after a teardown nobody is left listening."""
+    hub = make_hub(hass, fake_charger)
+    await hub.async_connect()
+    hub.start_dispatch()
+    events: list[bool] = []
+
+    @callback
+    def _collect(available: bool) -> None:  # noqa: FBT001 -- the signal's shape
+        events.append(available)
+
+    async_dispatcher_connect(
+        hass,
+        signal_availability(ENTRY_ID),
+        _collect,
+    )
+
+    fake_charger.lose_connection()
+    await hass.async_block_till_done()
+    assert events == [False]
+
+    await hub.async_shutdown()
+    assert fake_charger._lost_callbacks == []
+
+
 async def test_a_recovery_is_logged_once_at_info(
     hass: HomeAssistant,
     fake_charger: FakeWattpilot,

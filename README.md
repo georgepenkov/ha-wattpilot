@@ -247,12 +247,11 @@ goes into `automations.yaml`:
 ## How data updates
 
 The integration holds one WebSocket connection to the charger and subscribes
-to property changes. Nothing is polled. When the connection drops and is still
-down at the next check (every 30 seconds), every entity goes unavailable, the
-drop is logged once, and the client reconnects on its own, at growing
-intervals of up to five minutes; entities come back as soon as the charger has
-sent its current readings. A reconnect between two
-checks goes unnoticed.
+to property changes. Nothing is polled. When the connection drops, every entity
+goes unavailable at once, the drop is logged once, and the client reconnects on
+its own, at growing intervals of up to 30 seconds; entities come back as soon as
+the charger has sent its current readings. A charger that vanishes without
+closing the connection is noticed by the keepalive, within about 40 seconds.
 
 **Update interval** (Settings → Devices & Services → Fronius Wattpilot →
 Configure) is therefore not a polling interval: it coalesces the charger's
@@ -277,7 +276,7 @@ charger's readings are in, together with those readings.
 | **Repair notice: The charger refused the connection** | The charger asks for a sign-in method this version of the integration does not know, usually after a firmware update. Look for an update of the integration; the notice goes away once the charger is connected again or the integration is reloaded. |
 | **Repair notice: Some entities could not be migrated** | An entity from the earlier integration, or an ID-chip sensor after a firmware update dropped the chip list, could not take its new identifier because an entity with it already existed. Nothing was deleted: the old one keeps its history but shows as unavailable, the loaded one carries on. Delete the unavailable ones once their history no longer matters. |
 | **Device … is not a loaded Wattpilot charger** | An action got a `device_id` that is not a Wattpilot charger, or the entry is not loaded. Pick the charger's device, and reload the entry if needed. |
-| **All entities unavailable** | The charger is offline or the connection dropped. It reconnects by itself, within five minutes of the charger being reachable again — no restart needed. After `wattpilot.disconnect_charger` it stays disconnected until `wattpilot.reconnect_charger` or a reload. |
+| **All entities unavailable** | The charger is offline or the connection dropped. It reconnects by itself, within about 40 seconds of the charger being reachable again — no restart needed. After `wattpilot.disconnect_charger` it stays disconnected until `wattpilot.reconnect_charger` or a reload. |
 | **Cloud connections are not supported yet** | An entry migrated from an older integration was configured for cloud. Reconfigure it with the local address. |
 | **Some entities are missing** | They are either firmware- or variant-gated (not offered by your charger), or disabled by default. Check the disabled entities on the device page. |
 

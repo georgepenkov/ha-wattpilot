@@ -184,7 +184,7 @@ class Wattpilot:
         init_timeout: float = 30.0,
         auto_reconnect: bool = True,
         reconnect_delay_min: float = 5.0,
-        reconnect_delay_max: float = 300.0,
+        reconnect_delay_max: float = 30.0,
     ) -> None:
         """Configure a client; nothing is opened until connect() is awaited."""
         self._host = host
@@ -204,6 +204,7 @@ class Wattpilot:
             auto_reconnect=auto_reconnect,
             reconnect_delay_min=reconnect_delay_min,
             reconnect_delay_max=reconnect_delay_max,
+            on_lost=self._notify_lost,
         )
         self._request_id = 0
         # Pending setValue commands, so a rejection reaches its caller.
@@ -221,6 +222,7 @@ class Wattpilot:
 
         # Callbacks
         self._property_callbacks: list[PropertyCallback] = []
+        self._lost_callbacks: list[Callable[[], None]] = []
 
     # ---- Context manager ----
 
@@ -250,6 +252,10 @@ class Wattpilot:
     async def disconnect(self) -> None:
         """Close the WebSocket connection."""
         await self._connection.close()
+
+    def resume_reconnecting(self) -> None:
+        """Keep trying in the background after a failed connect()."""
+        self._connection.resume_reconnecting()
 
     def _fail_pending_commands(self, reason: str) -> None:
         """Never leave a caller awaiting an answer that cannot come."""
@@ -530,6 +536,20 @@ class Wattpilot:
             self._property_callbacks.remove(callback)
 
         return unsubscribe
+
+    def on_connection_lost(self, callback: Callable[[], None]) -> Callable[[], None]:
+        """Register a callback for a lost connection; returns its unsubscribe."""
+        self._lost_callbacks.append(callback)
+
+        def unsubscribe() -> None:
+            """Remove the callback registered above."""
+            self._lost_callbacks.remove(callback)
+
+        return unsubscribe
+
+    def _notify_lost(self) -> None:
+        for callback in list(self._lost_callbacks):
+            callback()
 
     # ---- Internal: message loop ----
 
