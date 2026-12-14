@@ -5,6 +5,22 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![HACS: custom](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz)
 
+> **This is a fork** of [Varitras/ha-wattpilot](https://github.com/Varitras/ha-wattpilot),
+> which did the work. It differs in this:
+>
+> - Entities go unavailable as soon as the connection drops, not at the next
+>   check up to 30 seconds later. A brief drop shows as a brief unavailable.
+> - It retries at least every 30 seconds instead of slowing to five minutes, and goes on
+>   retrying after a failed `wattpilot.reconnect_charger`.
+> - It has no cloud code: the only address it can connect to is the charger's,
+>   never through a proxy. `wattpilot.set_goe_cloud` is gone.
+> - **Lock feedback** shows the charger's meanings, an answer to a signed
+>   command is recognised in either spelling of its ID, the Wi-Fi connection
+>   sensor is off by default, and diagnostics hide ID-chip card numbers.
+>
+> Badges, wiki and changelog are the original's. Report a problem there only if
+> it also happens with the original.
+
 A local-push Home Assistant integration for **Fronius Wattpilot** wallbox
 chargers. It talks to the charger over its WebSocket API on your own network —
 no cloud account, no polling. When the charger pushes a property, exactly
@@ -151,7 +167,7 @@ run against on every change, not just the newest one.
 ### HACS (recommended)
 
 1. HACS → ⋮ → **Custom repositories**.
-2. Repository `https://github.com/Varitras/ha-wattpilot`, type
+2. Repository `https://github.com/georgepenkov/ha-wattpilot`, type
    **Integration**.
 3. Install **Fronius Wattpilot**, then restart Home Assistant.
 
