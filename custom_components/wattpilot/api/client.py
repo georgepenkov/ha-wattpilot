@@ -76,9 +76,10 @@ def _correlation_key(request_id: object) -> str:
 
     Commands are sent with an integer; the protocol's own examples answer
     with a string. Comparing them raw left the caller waiting for an answer
-    that had already arrived.
+    that had already arrived. A signed command travels as "<id>sm", and an
+    answer that repeats that spelling belongs to the same command.
     """
-    return str(request_id)
+    return str(request_id).removesuffix("sm")
 
 
 def mask_serial(serial: str | None) -> str:
