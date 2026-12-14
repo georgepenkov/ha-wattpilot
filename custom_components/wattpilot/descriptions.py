@@ -283,7 +283,14 @@ _CHARGING_REASON_ENUM: dict[Any, str] = {
     35: "Not Charging - OCPP Fallback",
 }
 
+# ffb, per the bundled definition; not the table of cus below.
 _LOCK_FEEDBACK_ENUM: dict[Any, str] = {
+    0: "No Problem",
+    1: "Lock Problem",
+    2: "Unlock Problem",
+}
+
+_CABLE_UNLOCK_ENUM: dict[Any, str] = {
     0: "Unknown",
     1: "Unlocked",
     2: "Unlock Failed",
@@ -409,7 +416,7 @@ SENSOR_DESCRIPTIONS: tuple[WattpilotSensorEntityDescription, ...] = (
         charger_key="cus",
         translation_key="cable_unlock",
         entity_category=EntityCategory.DIAGNOSTIC,
-        enum=_LOCK_FEEDBACK_ENUM,
+        enum=_CABLE_UNLOCK_ENUM,
     ),
     WattpilotSensorEntityDescription(
         key="internal_error",
